@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DPMods Smart Access • Next-Gen Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        #nl-badge, .nl-badge, [aria-label*="Netlify"], [aria-controls="nl-card"], #netlify-badge, iframe[src*="netlify"] {
+            display: none !important; visibility: hidden !important; opacity: 0 !important;
+            pointer-events: none !important; position: absolute !important; top: -9999px !important; width: 0 !important; height: 0 !important;
+        }
+
+        :root {
+            --sky: #38BDF8;
+            --sky-dim: rgba(56, 189, 248, 0.14);
+            --sky-border: rgba(56, 189, 248, 0.38);
+            --violet: #8B5CF6;
+            --violet-dim: rgba(139, 92, 246, 0.16);
+            --violet-border: rgba(139, 92, 246, 0.42);
+            --grad: linear-gradient(135deg, #38BDF8 0%, #8B5CF6 100%);
+            --glow: 0 8px 26px rgba(56, 189, 248, 0.28), 0 4px 16px rgba(139, 92, 246, 0.28);
+
+            --bg-dark: #070910;
+            --bg-card: rgba(16, 20, 33, 0.84);
+            --bg-input: rgba(9, 12, 21, 0.9);
+
+            --border: rgba(255, 255, 255, 0.085);
+            --border-strong: rgba(255, 255, 255, 0.17);
+
+            --text-main: #F8FAFC;
+            --text-dim: #94A3B8;
+            --text-muted: #64748B;
+
+            --success: #22C55E;
+            --success-dim: rgba(34, 197, 94, 0.15);
+            --warning: #F59E0B;
+            --warning-dim: rgba(245, 158, 11, 0.15);
+            --danger: #F43F5E;
+            --danger-dim: rgba(244, 63, 94, 0.16);
+
+            --nav-h: 72px;
+            color-scheme: dark;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        input, textarea, select, button { font-family: inherit; }
+        ::-webkit-scrollbar { display: none; }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(115px); opacity: 0.24; }
+        .orb-1 { width: 320px; height: 320px; background: #38BDF8; top: -110px; left: -90px; }
+        .orb-2 { width: 360px; height: 360px; background: #8B5CF6; bottom: -110px; right: -100px; }
+
+        .mono { font-family: 'JetBrains Mono', monospace !important; }
+
+        /* --- TOAST --- */
+        #toast {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-16px) scale(0.92);
+            background: rgba(17, 22, 36, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--sky-border); color: #fff;
+            border-radius: 999px; padding: 10px 18px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.78rem; font-weight: 700; z-index: 99999;
+            opacity: 0; visibility: hidden; pointer-events: none; max-width: 92vw;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), var(--glow);
+            transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(1); }
+        #toast.error { border-color: rgba(244, 63, 94, 0.55); box-shadow: 0 12px 32px rgba(0,0,0,0.8); }
+        #toast.error i { color: var(--danger); }
+        #toast.success i { color: var(--sky); }
+
+        .glass-card {
+            width: 100%; background: var(--bg-card);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 600;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 20px; overflow-y: auto; text-align: center;
+            background: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.16), transparent 48%),
+                        radial-gradient(circle at 85% 90%, rgba(139, 92, 246, 0.2), transparent 50%),
+                        var(--bg-dark);
+            transition: opacity 0.26s ease;
+        }
+        .login-wrap { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; }
+        .login-banner {
+            position: relative; width: 100%; height: 136px; border-radius: 16px; overflow: hidden;
+            margin-bottom: 16px; border: 1px solid var(--border-strong); background: #111827;
+        }
+        .login-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .login-banner-grad {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(7,9,16,0.18) 0%, rgba(7,9,16,0.92) 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+            padding: 13px 15px; text-align: left;
+        }
+        .brand-pill-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 999px;
+            background: rgba(56, 189, 248, 0.2); border: 1px solid var(--sky-border);
+            color: #E0F2FE; font-size: 0.62rem; font-weight: 800; margin-bottom: 5px;
+        }
+        .login-video-title { font-size: 0.92rem; font-weight: 800; color: #fff; line-height: 1.25; }
+
+        .field { margin-bottom: 13px; text-align: left; width: 100%; min-width: 0; }
+        .field label {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.62rem; font-weight: 800; color: var(--text-dim);
+            letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 6px; padding-left: 2px;
+        }
+        .field input, .field textarea, .field select {
+            width: 100%; min-width: 0; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: 13px;
+            padding: 12px 14px; color: #fff; font-size: 0.86rem; font-weight: 600;
+            outline: none; transition: border-color 0.18s, box-shadow 0.18s;
+        }
+        .field textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+        .field input:focus, .field textarea:focus, .field select:focus {
+            border-color: var(--sky); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+        .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+        .pass-wrap { position: relative; }
+        .pass-wrap input { padding-right: 44px; }
+        .pass-eye {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            width: 32px; height: 32px; border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        .btn-primary {
+            width: 100%; padding: 14px; border: none; border-radius: 14px;
+            background: var(--grad); color: #050811;
+            font-size: 0.86rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+            cursor: pointer; box-shadow: var(--glow); transition: transform 0.14s, opacity 0.14s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+
+        .btn-ghost {
+            width: 100%; padding: 12px 14px; border-radius: 13px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+            color: #fff; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.5px;
+            text-transform: uppercase; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .btn-ghost:active { background: rgba(255, 255, 255, 0.1); }
+
+        .login-error {
+            display: none; text-align: left; margin-bottom: 12px; padding: 11px 13px; border-radius: 12px;
+            background: var(--danger-dim); border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #FDA4AF; font-size: 0.72rem; font-weight: 600; line-height: 1.45; word-break: break-word;
+        }
+
+        .disc-note {
+            width: 100%; margin-top: 12px; padding: 11px 13px; border-radius: 13px; text-align: left;
+            background: var(--violet-dim); border: 1px solid var(--violet-border);
+            font-size: 0.68rem; color: var(--text-dim); line-height: 1.48;
+        }
+        .disc-note b { color: #E9D5FF; }
+
+        .saved-wrap { width: 100%; margin-top: 14px; display: none; }
+        .saved-head { display: flex; justify-content: space-between; padding: 0 4px 7px; font-size: 0.62rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+        .saved-item {
+            width: 100%; background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 10px 13px; margin-bottom: 7px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+        }
+        .saved-host { font-size: 0.76rem; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+
+        /* --- MAIN APP SHELL --- */
+        .app-shell {
+            max-width: 600px; margin: 0 auto; min-height: 100dvh;
+            padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom));
+            display: none; flex-direction: column;
+        }
+
+        .topbar {
+            position: sticky; top: 0; z-index: 60;
+            background: rgba(7, 9, 16, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 16px 12px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .brand-col { min-width: 0; flex: 1; }
+        .brand-row { display: flex; align-items: center; gap: 7px; }
+        .brand-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-title span { color: var(--sky); }
+        .live-pill {
+            padding: 2px 8px; border-radius: 999px; background: var(--success-dim);
+            color: var(--success); font-size: 0.56rem; font-weight: 800; flex-shrink: 0;
+        }
+        .brand-sub { font-size: 0.62rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .circle-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #141929; border: 1px solid var(--border);
+            color: #fff; font-size: 0.88rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .circle-btn:active { transform: scale(0.92); }
+        .circle-btn.power { color: var(--danger); border-color: rgba(244, 63, 94, 0.3); }
+
+        .view { display: none; }
+        .view.active { display: block; animation: fadeUp 0.2s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- STATS --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 13px 16px 10px; }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 10px 4px; text-align: center; cursor: pointer; transition: 0.14s;
+        }
+        .stat-card:active { transform: scale(0.95); }
+        .stat-card.s-all { border-color: var(--violet-border); }
+        .stat-card.s-act { border-color: rgba(34, 197, 94, 0.38); }
+        .stat-card.s-unu { border-color: var(--sky-border); }
+        .stat-card.s-exp { border-color: rgba(245, 158, 11, 0.38); }
+        .stat-num { font-size: 1.2rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1; }
+        .stat-lbl { font-size: 0.5rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-top: 3px; }
+
+        /* --- TOOLBAR, CHIPS & BULK --- */
+        .toolbar { display: flex; gap: 9px; padding: 3px 16px 10px; align-items: center; }
+        .search-wrap { position: relative; flex: 1; }
+        .search-wrap i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--sky); font-size: 0.86rem; }
+        .search-input {
+            width: 100%; height: 45px; border-radius: 14px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 0 14px 0 39px; color: #fff; font-size: 0.84rem; font-weight: 600; outline: none;
+        }
+        .search-input:focus { border-color: var(--sky); }
+        .fab-inline {
+            width: 45px; height: 45px; border-radius: 14px; border: none;
+            background: var(--grad); color: #050811; font-size: 1.15rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; box-shadow: var(--glow);
+        }
+        .fab-inline.danger { background: var(--danger); color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35); }
+        .fab-inline:active { transform: scale(0.92); }
+
+        .chips-row { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 0 16px 11px; scrollbar-width: none; }
+        .chip {
+            padding: 7px 14px; border-radius: 999px;
+            background: #121726; border: 1px solid var(--border);
+            color: var(--text-dim); font-size: 0.64rem; font-weight: 800;
+            letter-spacing: 0.6px; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+        }
+        .chip.active { background: var(--sky-dim); border-color: var(--sky-border); color: var(--sky); }
+
+        .bulk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 0 16px 12px; }
+        .bulk-grid.two { grid-template-columns: repeat(2, 1fr); }
+        .bulk-btn {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px;
+            padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            cursor: pointer; font-size: 0.54rem; font-weight: 800; text-transform: uppercase;
+            line-height: 1.15; text-align: center; color: var(--text-dim);
+        }
+        .bulk-btn i { font-size: 0.82rem; }
+        .bulk-btn.sky { color: var(--sky); border-color: var(--sky-border); }
+        .bulk-btn.violet { color: #DDD6FE; border-color: var(--violet-border); }
+        .bulk-btn.amber { color: var(--warning); border-color: rgba(245, 158, 11, 0.34); }
+        .bulk-btn.red { color: var(--danger); border-color: rgba(244, 63, 94, 0.34); }
+
+        .pager-bar {
+            display: none; align-items: center; justify-content: space-between; gap: 8px;
+            margin: 0 16px 10px; padding: 8px 12px; border-radius: 12px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            font-size: 0.68rem; font-weight: 700; color: var(--text-dim);
+        }
+        .pager-btns { display: flex; gap: 6px; }
+        .pager-btn {
+            padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+            background: #1A2134; color: #fff; font-size: 0.65rem; font-weight: 800; cursor: pointer;
+        }
+        .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* --- KEY CARDS --- */
+        .list-area { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+        .key-card {
+            position: relative; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 17px;
+            overflow: hidden; contain: content;
+        }
+        .key-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: var(--sky);
+        }
+        .key-card.st-active::before { background: var(--success); }
+        .key-card.st-expired::before { background: var(--warning); }
+        .key-card.st-banned::before { background: var(--danger); }
+        .key-card.expanded { border-color: var(--sky-border); }
+
+        .key-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 9px;
+            padding: 13px 13px 13px 17px; cursor: pointer; user-select: none;
+        }
+        .key-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+        .key-row-1 { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .key-name { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-copy {
+            width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05); color: var(--text-muted);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.68rem; cursor: pointer; flex-shrink: 0;
+        }
+        .key-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 0.6rem; font-weight: 700; }
+        .k-tag { padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+        .k-tag.mdl { background: var(--violet-dim); color: #DDD6FE; font-family: 'Plus Jakarta Sans', sans-serif; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .key-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .status-pill {
+            padding: 4px 9px; border-radius: 999px; font-size: 0.56rem; font-weight: 800;
+            letter-spacing: 0.5px; text-transform: uppercase; border: 1px solid transparent;
+        }
+        .status-pill.active { background: var(--success-dim); color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
+        .status-pill.unused { background: var(--sky-dim); color: var(--sky); border-color: var(--sky-border); }
+        .status-pill.expired { background: var(--warning-dim); color: var(--warning); border-color: rgba(245, 158, 11, 0.35); }
+        .status-pill.banned { background: var(--danger-dim); color: var(--danger); border-color: rgba(244, 63, 94, 0.4); }
+
+        .chev { color: var(--text-muted); font-size: 0.72rem; transition: transform 0.2s; }
+        .key-card.expanded .chev { transform: rotate(180deg); color: var(--sky); }
+
+        .key-body {
+            display: none; padding: 12px 13px 13px 17px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.28);
+            flex-direction: column; gap: 10px;
+        }
+        .key-card.expanded .key-body { display: flex; }
+
+        .info-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+            background: #0A0D18; border: 1px solid var(--border);
+            border-radius: 11px; padding: 10px 12px;
+        }
+        .info-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .info-cell.span2 { grid-column: span 2; }
+        .info-k { font-size: 0.54rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .info-v { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .dev-box { background: #0A0D18; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
+        .dev-box-head { display: flex; justify-content: space-between; font-size: 0.54rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+        .dev-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .dev-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .dev-id { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; color: var(--sky); cursor: pointer; word-break: break-all; }
+
+        .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .act-btn {
+            flex: 1; min-width: 62px; padding: 9px 6px; border-radius: 10px;
+            border: 1px solid var(--border); background: #181E2E; color: #fff;
+            font-size: 0.63rem; font-weight: 800; text-transform: uppercase;
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+        }
+        .act-btn:active { transform: scale(0.95); }
+        .act-btn.sky { background: var(--sky-dim); border-color: var(--sky-border); color: var(--sky); }
+        .act-btn.warn { background: var(--warning-dim); border-color: rgba(245, 158, 11, 0.3); color: var(--warning); }
+        .act-btn.danger { background: var(--danger-dim); border-color: rgba(244, 63, 94, 0.35); color: var(--danger); }
+        .act-btn.success { background: var(--success-dim); border-color: rgba(34, 197, 94, 0.35); color: var(--success); }
+
+        /* --- LIVE SMART ACCESS PREVIEW --- */
+        .pv-card {
+            width: 100%; max-width: 370px; margin: 0 auto;
+            background: #0F1422; border: 1px solid var(--sky-border);
+            border-radius: 24px; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+        }
+        .pv-banner { position: relative; width: 100%; height: 145px; background: #161E31; }
+        .pv-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pv-banner-grad {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(15,20,34,0.12) 0%, #0F1422 100%);
+            display: flex; align-items: flex-start; padding: 12px;
+        }
+        .pv-body { padding: 4px 18px 18px; text-align: center; }
+        #pv-title { font-size: 1.24rem; font-weight: 800; color: #fff; }
+        #pv-sub { font-size: 0.72rem; color: var(--text-dim); margin: 4px 0 14px; }
+        .pv-input {
+            height: 44px; border-radius: 13px; background: #090C16; border: 1px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+            font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;
+        }
+        .pv-slider {
+            height: 46px; border-radius: 999px; background: var(--grad); color: #050811;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 0.76rem; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 10px;
+        }
+        .pv-btns { display: flex; gap: 8px; }
+        .pv-btn-sm {
+            flex: 1; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border); color: #fff; font-size: 0.68rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+
+        /* --- SWITCH & SECTION --- */
+        .switch-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 11px 13px; border-radius: 13px;
+            background: #0A0D18; border: 1px solid var(--border); margin-bottom: 10px;
+        }
+        .switch-row.danger { background: var(--danger-dim); border-color: rgba(244, 63, 94, 0.32); }
+        .switch-label { font-size: 0.8rem; font-weight: 700; color: #fff; }
+        .switch-sub { display: block; font-size: 0.61rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+        .toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; border-radius: 24px; cursor: pointer; background: #20273B; border: 1px solid var(--border); transition: 0.2s; }
+        .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%; background: #94A3B8; transition: 0.2s; }
+        .toggle input:checked + .slider { background: var(--sky); border-color: var(--sky); }
+        .toggle input:checked + .slider::before { transform: translateX(20px); background: #050811; }
+        .toggle.danger input:checked + .slider { background: var(--danger); border-color: var(--danger); }
+        .toggle.danger input:checked + .slider::before { background: #fff; }
+
+        .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+        .sec-title { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--sky); }
+        .sec-title.violet { color: #DDD6FE; }
+
+        /* --- BOTTOM NAV (4 TABS) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(9, 12, 21, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: none; justify-content: space-around; align-items: center; z-index: 500;
+        }
+        .nav-item {
+            flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; color: var(--text-muted); font-size: 0.58rem; font-weight: 800;
+            letter-spacing: 0.7px; text-transform: uppercase; cursor: pointer;
+        }
+        .nav-pill { width: 46px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: 0.18s; }
+        .nav-item.active .nav-pill { background: var(--sky-dim); color: var(--sky); }
+        .nav-item.active span { color: var(--sky); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: flex-end;
+            opacity: 0; visibility: hidden; pointer-events: none; transition: 0.22s ease;
+        }
+        .modal-overlay.center { align-items: center; padding: 20px; }
+        .modal-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .modal-card {
+            width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+            background: #101524; border-top: 1px solid var(--sky-border);
+            border-radius: 24px 24px 0 0; padding: 20px 20px 34px;
+            transform: translateY(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-overlay.center .modal-card { max-width: 375px; border-radius: 22px; border: 1px solid var(--border-strong); padding: 24px; text-align: center; transform: scale(0.92); }
+        .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+        .modal-handle { width: 40px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); margin: -6px auto 16px; }
+        .modal-title { font-size: 1.04rem; font-weight: 800; text-align: center; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .btn-cancel {
+            flex: 1; padding: 13px; border-radius: 12px; background: #1A2134;
+            border: 1px solid var(--border); color: #fff; font-weight: 800; font-size: 0.82rem;
+            text-transform: uppercase; cursor: pointer;
+        }
+        .btn-confirm {
+            flex: 1.5; padding: 13px; border-radius: 12px; border: none;
+            background: var(--grad); color: #050811; font-weight: 800; font-size: 0.82rem;
+            text-transform: uppercase; cursor: pointer; box-shadow: var(--glow);
+        }
+        .btn-confirm.danger { background: var(--danger); color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35); }
+
+        .sq-btn {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: #171E30; border: 1px solid var(--border); color: var(--sky);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+        .q-pill {
+            flex: 1 1 46px; padding: 7px 5px; border-radius: 9px; text-align: center;
+            background: var(--violet-dim); border: 1px solid var(--violet-border); color: #DDD6FE;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; font-weight: 800; cursor: pointer;
+        }
+        .q-pill:active { background: var(--violet); color: #fff; }
+
+        .edit-dev-row { display: flex; gap: 6px; align-items: center; }
+        .edit-dev-row input {
+            height: 38px; padding: 0 10px; border-radius: 10px;
+            background: var(--bg-input); border: 1px solid var(--border); color: #fff; font-size: 0.76rem; font-weight: 600; outline: none;
+        }
+
+        .empty-state { text-align: center; padding: 42px 20px; color: var(--text-muted); font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+        .credit-footer { text-align: center; padding: 20px 14px 6px; font-size: 0.64rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+        .credit-footer span { color: var(--sky); }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div id="toast"><i id="toast-ico" class="fas fa-check-circle"></i> <span id="toast-msg"></span></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-wrap">
+            <div class="login-banner">
+                <img src="https://backiee.com/static/wallpapers/1000x563/426492.webp" alt="DPMods Smart Access">
+                <div class="login-banner-grad">
+                    <span class="brand-pill-tag"><i class="fas fa-shield-halved"></i> DPMods • Smart Auth</span>
+                    <div class="login-video-title">🔥 The Ultimate Next-Gen Firebase Online Login Dialog for Android!</div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="field">
+                    <label>Firebase Database URL</label>
+                    <input type="text" id="auth-url" class="mono" placeholder="https://your-db-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field">
+                    <label>Database Secret / Token (Optional if Public)</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="auth-secret" placeholder="Leave empty if RTDB rules are public" autocomplete="off">
+                        <button type="button" class="pass-eye" onclick="toggleSecretVis()"><i class="fas fa-eye" id="sec-eye"></i></button>
+                    </div>
+                </div>
+                <div class="switch-row" style="margin-bottom:14px;">
+                    <div>
+                        <span class="switch-label" style="font-size:0.75rem;">Remember &amp; Auto-Login</span>
+                        <span class="switch-sub">Save Firebase URL &amp; Token locally</span>
+                    </div>
+                    <label class="toggle"><input type="checkbox" id="auth-remember" checked><span class="slider"></span></label>
+                </div>
+
+                <div class="login-error" id="login-error"></div>
+
+                <button type="button" class="btn-primary" id="login-btn" onclick="login()">
+                    <i class="fas fa-plug"></i> Connect Smart Access
+                </button>
+                <button type="button" class="btn-ghost" id="force-btn" style="display:none; margin-top:10px; color:var(--success); border-color:rgba(34,197,94,0.35);" onclick="forceOpen()">
+                    <i class="fas fa-unlock"></i> Force Open &amp; Push JSON
+                </button>
+
+                <div class="disc-note">
+                    <b>Open-Source Disclaimer:</b> This is an open-source Firebase admin panel by <b>DPMods</b> for educational and legitimate developer use only. Not intended for any illegal activity or misuse. <b>DPMods is not responsible for any user activity or legal case.</b>
+                </div>
+            </div>
+
+            <div class="saved-wrap" id="saved-wrap">
+                <div class="saved-head">
+                    <span>Saved Databases</span>
+                    <span style="color:var(--danger); cursor:pointer;" onclick="clearHistory()">Clear</span>
+                </div>
+                <div id="saved-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-shell" id="app-shell">
+        <header class="topbar">
+            <div class="brand-col">
+                <div class="brand-row">
+                    <span class="brand-title"><span>DPMods</span> Smart Access</span>
+                    <span class="live-pill">LIVE</span>
+                </div>
+                <div class="brand-sub">🔥 The Ultimate Next-Gen Firebase Online Login Dialog</div>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" class="circle-btn" onclick="refreshDatabase()" title="Sync"><i class="fas fa-sync-alt" id="reload-ico"></i></button>
+                <button type="button" class="circle-btn power" onclick="logout()" title="Switch DB / Exit"><i class="fas fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: KEYS -->
+        <section id="view-keys" class="view active">
+            <div class="stats-grid">
+                <div class="stat-card s-all" onclick="setKeyFilter('all')"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Total</div></div>
+                <div class="stat-card s-act" onclick="setKeyFilter('active')"><div class="stat-num" id="st-active" style="color:var(--success);">0</div><div class="stat-lbl">Active</div></div>
+                <div class="stat-card s-unu" onclick="setKeyFilter('unused')"><div class="stat-num" id="st-unused" style="color:var(--sky);">0</div><div class="stat-lbl">Unused</div></div>
+                <div class="stat-card s-exp" onclick="setKeyFilter('expired')"><div class="stat-num" id="st-expired" style="color:var(--warning);">0</div><div class="stat-lbl">Expired</div></div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" id="search-keys" placeholder="Search Key, DeviceID or Model..." oninput="debouncedKeySearch()">
+                </div>
+                <button type="button" class="fab-inline" onclick="openAddKeyModal()" title="Generate Key"><i class="fas fa-plus"></i></button>
+            </div>
+
+            <div class="chips-row" id="key-chips">
+                <button type="button" class="chip active" data-filter="all">All</button>
+                <button type="button" class="chip" data-filter="active">Active</button>
+                <button type="button" class="chip" data-filter="unused">Unused</button>
+                <button type="button" class="chip" data-filter="expired">Expired</button>
+                <button type="button" class="chip" data-filter="banned">Banned</button>
+            </div>
+
+            <div class="bulk-grid">
+                <button type="button" class="bulk-btn sky" onclick="copyAllActiveKeys()"><i class="fas fa-copy"></i><span>Copy<br>Active</span></button>
+                <button type="button" class="bulk-btn violet" onclick="exportCsv()"><i class="fas fa-file-csv"></i><span>Export<br>CSV</span></button>
+                <button type="button" class="bulk-btn amber" onclick="bulkDeleteUnused()"><i class="fas fa-box-open"></i><span>Clean<br>Unused</span></button>
+                <button type="button" class="bulk-btn red" onclick="bulkDeleteExpired()"><i class="fas fa-calendar-xmark"></i><span>Clean<br>Expired</span></button>
+            </div>
+
+            <div class="pager-bar" id="pager-bar">
+                <span id="pager-info">Page 1 / 1</span>
+                <div class="pager-btns">
+                    <button type="button" class="pager-btn" id="pg-prev" onclick="goPage(currentPage - 1)">Prev</button>
+                    <button type="button" class="pager-btn" id="pg-next" onclick="goPage(currentPage + 1)">Next</button>
+                </div>
+            </div>
+
+            <div class="list-area" id="keys-list"></div>
+        </section>
+
+        <!-- VIEW 2: TRIALS -->
+        <section id="view-trials" class="view">
+            <div class="toolbar" style="padding-top:14px;">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" id="search-trials" placeholder="Search Trial HWID..." oninput="renderTrials()">
+                </div>
+                <button type="button" class="fab-inline" onclick="openTrialModal()" title="Add Trial"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="bulk-grid two">
+                <button type="button" class="bulk-btn amber" onclick="bulkDeleteExpiredTrials()"><i class="fas fa-clock-rotate-left"></i><span>Clean<br>Expired</span></button>
+                <button type="button" class="bulk-btn red" onclick="bulkClearTrials()"><i class="fas fa-broom"></i><span>Clear All<br>Trials</span></button>
+            </div>
+            <div class="list-area" id="trials-list"></div>
+        </section>
+
+        <!-- VIEW 3: BAN_LIST -->
+        <section id="view-bans" class="view">
+            <div class="toolbar" style="padding-top:14px;">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" id="search-bans" placeholder="Search Ban_List HWID or Reason..." oninput="renderBans()">
+                </div>
+                <button type="button" class="fab-inline danger" onclick="openBanModal()" title="Ban HWID"><i class="fas fa-ban"></i></button>
+            </div>
+            <div class="list-area" id="bans-list"></div>
+        </section>
+
+        <!-- VIEW 4: PORTAL, UPDATE, SECURITY & DISCLAIMER -->
+        <section id="view-portal" class="view">
+            <div class="list-area" style="padding-top:14px; gap:14px;">
+
+                <!-- LIVE SMART ACCESS PREVIEW -->
+                <div class="pv-card">
+                    <div class="pv-banner">
+                        <img id="pv-banner-img" src="https://backiee.com/static/wallpapers/1000x563/426492.webp" alt="Banner">
+                        <div class="pv-banner-grad">
+                            <span class="brand-pill-tag" id="pv-pill">DPMods • Smart Auth</span>
+                        </div>
+                    </div>
+                    <div class="pv-body">
+                        <div id="pv-title">DPMods Smart Access</div>
+                        <div id="pv-sub">Enter your key below &amp; slide or tap to verify</div>
+                        <div class="pv-input"><span>Enter Access Key...</span><span style="color:var(--sky);font-weight:800;font-size:0.64rem;">PASTE</span></div>
+                        <div class="pv-slider"><i class="fas fa-shield-halved"></i> SLIDE OR TAP TO VERIFY</div>
+                        <div class="pv-btns">
+                            <div class="pv-btn-sm" id="pv-trial-btn"><i class="fas fa-bolt" style="color:var(--warning);"></i> Free Trial</div>
+                            <div class="pv-btn-sm"><i class="fas fa-headset" style="color:var(--sky);"></i> Get Key</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- APP_STATUS -->
+                <div class="glass-card">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-sliders"></i> App_Status</span></div>
+                    <div class="field-row">
+                        <div class="field"><label>Panel_Title</label><input type="text" id="as-title" oninput="syncPreview()"></div>
+                        <div class="field"><label>Brand_Pill</label><input type="text" id="as-pill" oninput="syncPreview()"></div>
+                    </div>
+                    <div class="field"><label>Panel_SubTitle</label><input type="text" id="as-sub" oninput="syncPreview()"></div>
+                    <div class="field"><label>Banner_Image</label><input type="text" id="as-banner" class="mono" oninput="syncPreview()"></div>
+                    <div class="field"><label>Admin_Link</label><input type="text" id="as-admin" class="mono"></div>
+
+                    <div class="switch-row">
+                        <div><span class="switch-label">Trial_Enabled</span><span class="switch-sub">Show trial option inside dialog</span></div>
+                        <label class="toggle"><input type="checkbox" id="as-trial" onchange="syncPreview()"><span class="slider"></span></label>
+                    </div>
+                    <div class="switch-row danger">
+                        <div><span class="switch-label">Emergency_Mode</span><span class="switch-sub">Pause access and show maintenance message</span></div>
+                        <label class="toggle danger"><input type="checkbox" id="as-emg-on"><span class="slider"></span></label>
+                    </div>
+                    <div class="field" style="margin-bottom:0;"><label>Emergency_Msg</label><textarea id="as-emg-msg" rows="2"></textarea></div>
+                </div>
+
+                <!-- UPDATE -->
+                <div class="glass-card">
+                    <div class="sec-head"><span class="sec-title violet"><i class="fas fa-cloud-arrow-down"></i> Update Config</span></div>
+                    <div class="switch-row"><span class="switch-label">Update.Enabled</span><label class="toggle"><input type="checkbox" id="upd-on"><span class="slider"></span></label></div>
+                    <div class="switch-row danger"><span class="switch-label">Force_Update</span><label class="toggle danger"><input type="checkbox" id="upd-force"><span class="slider"></span></label></div>
+                    <div class="field-row">
+                        <div class="field"><label>Latest_Version</label><input type="text" id="upd-ver" class="mono"></div>
+                        <div class="field"><label>Button_Text</label><input type="text" id="upd-btn"></div>
+                    </div>
+                    <div class="field"><label>Title</label><input type="text" id="upd-title"></div>
+                    <div class="field"><label>Message</label><textarea id="upd-msg" rows="2"></textarea></div>
+                    <div class="field" style="margin-bottom:0;"><label>Update_Url</label><input type="text" id="upd-url" class="mono"></div>
+                </div>
+
+                <button type="button" class="btn-primary" id="save-portal-btn" onclick="savePortalConfig()">
+                    <i class="fas fa-cloud-arrow-up"></i> Save App_Status &amp; Update
+                </button>
+
+                <!-- DPMODS_SECURITY (PRESERVED & EDITABLE) -->
+                <div class="glass-card">
+                    <div class="sec-head">
+                        <span class="sec-title"><i class="fas fa-lock"></i> DPMods_Security Node</span>
+                        <span class="k-tag" id="sec-key-cnt">0 keys</span>
+                    </div>
+                    <div class="field-row">
+                        <div class="field"><label>Dialog_Title</label><input type="text" id="sec-title"></div>
+                        <div class="field"><label>Dialog_Subtitle</label><input type="text" id="sec-sub"></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field"><label>Admin_URL</label><input type="text" id="sec-admin" class="mono"></div>
+                        <div class="field"><label>Update_Link</label><input type="text" id="sec-updlnk" class="mono"></div>
+                    </div>
+                    <div class="switch-row"><span class="switch-label">Maintenance</span><label class="toggle danger"><input type="checkbox" id="sec-maint"><span class="slider"></span></label></div>
+                    <div class="switch-row"><span class="switch-label">Update_Required</span><label class="toggle"><input type="checkbox" id="sec-updreq"><span class="slider"></span></label></div>
+                    <button type="button" class="btn-ghost" id="save-sec-btn" onclick="saveSecurityNode()">
+                        <i class="fas fa-shield"></i> Save DPMods_Security Status
+                    </button>
+                </div>
+
+                <div class="field-row">
+                    <button type="button" class="btn-ghost" onclick="copyFullJson()"><i class="fas fa-copy"></i> Copy JSON</button>
+                    <button type="button" class="btn-ghost" onclick="exportJson()"><i class="fas fa-download"></i> Export .json</button>
+                </div>
+
+                <!-- DISCLAIMER -->
+                <div class="glass-card">
+                    <div class="sec-head"><span class="sec-title violet"><i class="fas fa-scale-balanced"></i> Legal Disclaimer</span></div>
+                    <div class="disc-note" style="margin-top:0;">
+                        <b>DPMods Smart Access Admin Panel</b> is a 100% open-source Firebase Realtime Database interface created by <b>DPMods</b> for educational and legitimate developer use only. It is <b>not</b> intended for any illegal activity or misuse. <b>DPMods is not responsible for any user activity, misuse, or legal case.</b>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="credit-footer"><span>DPMods</span> • Smart Access Admin Panel</footer>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" data-view="keys"><div class="nav-pill"><i class="fas fa-key"></i></div><span>Keys</span></div>
+        <div class="nav-item" data-view="trials"><div class="nav-pill"><i class="fas fa-stopwatch"></i></div><span>Trials</span></div>
+        <div class="nav-item" data-view="bans"><div class="nav-pill"><i class="fas fa-ban"></i></div><span>Bans</span></div>
+        <div class="nav-item" data-view="portal"><div class="nav-pill"><i class="fas fa-sliders"></i></div><span>Portal</span></div>
+    </nav>
+
+    <!-- MODAL: ADD KEY -->
+    <div class="modal-overlay" id="modal-add-key">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Generate Smart Key</div>
+
+            <div class="switch-row">
+                <div><span class="switch-label">Bulk Generate</span><span class="switch-sub">Create multiple keys at once</span></div>
+                <label class="toggle"><input type="checkbox" id="add-bulk" onchange="toggleBulk(this.checked)"><span class="slider"></span></label>
+            </div>
+
+            <div class="field" id="add-single-wrap">
+                <label>Key ID</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="add-key-id" class="mono" placeholder="DPMODS-30D-XXXX">
+                    <button type="button" class="sq-btn" onclick="randomizeKey()"><i class="fas fa-dice"></i></button>
+                </div>
+            </div>
+
+            <div class="field" id="add-bulk-wrap" style="display:none;">
+                <label>Quantity (2–100)</label>
+                <input type="number" id="add-bulk-qty" class="mono" value="10" min="2" max="100">
+            </div>
+
+            <div class="field-row">
+                <div class="field"><label>DurationDays</label><input type="number" id="add-days" class="mono" value="30" min="1"></div>
+                <div class="field"><label>DeviceLimit</label><input type="number" id="add-limit" class="mono" value="1" min="1"></div>
+            </div>
+
+            <div class="pill-grid" style="margin-bottom:13px;">
+                <button type="button" class="q-pill" onclick="$('add-days').value=1">1d</button>
+                <button type="button" class="q-pill" onclick="$('add-days').value=7">7d</button>
+                <button type="button" class="q-pill" onclick="$('add-days').value=15">15d</button>
+                <button type="button" class="q-pill" onclick="$('add-days').value=30">30d</button>
+                <button type="button" class="q-pill" onclick="$('add-days').value=90">90d</button>
+                <button type="button" class="q-pill" onclick="$('add-days').value=365">1y</button>
+            </div>
+
+            <div id="add-prebind-wrap" style="padding:12px; border-radius:13px; background:rgba(56,189,248,0.06); border:1px dashed var(--sky-border);">
+                <div style="font-size:0.62rem; font-weight:800; color:var(--sky); text-transform:uppercase; margin-bottom:8px;">Pre-Bind Device (Optional)</div>
+                <div class="field-row">
+                    <div class="field" style="margin-bottom:0;"><label>DeviceID</label><input type="text" id="add-dev-id" class="mono" placeholder="df9e896b63b796da"></div>
+                    <div class="field" style="margin-bottom:0;"><label>Model</label><input type="text" id="add-dev-mdl" placeholder="CPH2723"></div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="saveNewKey()">Generate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BULK RESULT -->
+    <div class="modal-overlay center" id="modal-bulk-result">
+        <div class="modal-card">
+            <div class="modal-title" style="color:var(--success); margin-bottom:8px;">Keys Generated</div>
+            <textarea id="bulk-result-text" class="mono" style="width:100%; min-height:140px; background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:12px; color:#fff; font-size:0.78rem; outline:none;" readonly></textarea>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Close</button>
+                <button type="button" class="btn-confirm" onclick="copyText($('bulk-result-text').value); closeModals();">Copy All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT KEY -->
+    <div class="modal-overlay" id="modal-edit-key">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title" style="color:var(--sky);">Edit Key</div>
+
+            <div class="field"><label>Key ID</label><input type="text" id="edit-key-id" class="mono" readonly style="opacity:0.65;"></div>
+            <div class="switch-row danger"><span class="switch-label">Banned</span><label class="toggle danger"><input type="checkbox" id="edit-banned"><span class="slider"></span></label></div>
+
+            <div class="field-row">
+                <div class="field"><label>DurationDays</label><input type="number" id="edit-days" class="mono" min="1"></div>
+                <div class="field"><label>DeviceLimit</label><input type="number" id="edit-limit" class="mono" min="1"></div>
+            </div>
+
+            <div class="field">
+                <label>FirstLoginTime (Unix Sec • 0 = Unused)</label>
+                <input type="number" id="edit-first" class="mono" min="0">
+                <div class="pill-grid">
+                    <button type="button" class="q-pill" onclick="$('edit-first').value=0">Reset (0)</button>
+                    <button type="button" class="q-pill" onclick="$('edit-first').value=Math.floor(Date.now()/1000)">Set Now</button>
+                </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+                <label>Bound Devices (DeviceID &amp; Model)</label>
+                <div id="edit-dev-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+                <button type="button" class="btn-ghost" style="margin-top:8px; border-style:dashed; border-color:var(--sky-border); color:var(--sky);" onclick="addEditDevRow()">
+                    <i class="fas fa-plus"></i> Add Device
+                </button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="saveEditedKey()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD TRIAL -->
+    <div class="modal-overlay" id="modal-trial">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title" style="color:var(--sky);">Add Trial HWID</div>
+            <div class="field"><label>Device HWID *</label><input type="text" id="tr-hwid" class="mono" placeholder="sample_trial_hwid"></div>
+            <div class="field-row">
+                <div class="field"><label>StartTime</label><input type="number" id="tr-start" class="mono" value="0" min="0"></div>
+                <div class="field"><label>EndTime</label><input type="number" id="tr-end" class="mono" value="0" min="0"></div>
+            </div>
+            <div class="pill-grid">
+                <button type="button" class="q-pill" onclick="setTrialPreset(0)">0 / 0</button>
+                <button type="button" class="q-pill" onclick="setTrialPreset(5)">+5m</button>
+                <button type="button" class="q-pill" onclick="setTrialPreset(15)">+15m</button>
+                <button type="button" class="q-pill" onclick="setTrialPreset(60)">+60m</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="saveTrial()">Save Trial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BAN HWID -->
+    <div class="modal-overlay" id="modal-ban">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title" id="ban-modal-title" style="color:var(--danger);">Ban Device HWID</div>
+            <div class="field"><label>Device HWID *</label><input type="text" id="bn-hwid" class="mono" placeholder="sample_banned_hwid"></div>
+            <div class="field"><label>Reason</label><textarea id="bn-reason" rows="2"></textarea></div>
+            <div class="switch-row danger" style="margin-bottom:0;"><span class="switch-label">Banned (Active)</span><label class="toggle danger"><input type="checkbox" id="bn-active" checked><span class="slider"></span></label></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm danger" onclick="saveBan()">Save Ban</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM -->
+    <div class="modal-overlay center" id="modal-confirm">
+        <div class="modal-card">
+            <div class="modal-title" id="confirm-title" style="color:var(--danger); margin-bottom:8px;">Confirm</div>
+            <p id="confirm-msg" style="font-size:0.8rem; color:var(--text-dim); line-height:1.45; word-break:break-word;"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+                <button type="button" class="btn-confirm danger" id="confirm-yes">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_DB = {
+            App_Status: {
+                Admin_Link: "https://t.me/dp_mods",
+                Banner_Image: "https://backiee.com/static/wallpapers/1000x563/426492.webp",
+                Brand_Pill: "DPMods • Smart Auth",
+                Emergency_Mode: false,
+                Emergency_Msg: "Server is currently under maintenance. Check DPMods.com for updates.",
+                Panel_SubTitle: "Enter your key below & slide or tap to verify",
+                Panel_Title: "DPMods Smart Access",
+                Trial_Enabled: true
+            },
+            Ban_List: {
+                sample_banned_hwid: { Banned: false, Reason: "Unauthorized activity detected on this device." }
+            },
+            DPMods_Security: {
+                App_Status: { Admin_URL: "", Banned_Devices: "", Dialog_Subtitle: "", Dialog_Title: "SYSTEM ACCESS", Maintenance: false, Update_Link: "", Update_Required: false },
+                Keys: {}
+            },
+            Keys: {
+                "DPMODS-30D-PRO": { Banned: false, DeviceLimit: 1, Devices: { "df9e896b63b796da": { DeviceID: "df9e896b63b796da", Model: "CPH2723" } }, DurationDays: 30, FirstLoginTime: 1796 },
+                "DPMODS-7D-FREE": { Banned: false, DeviceLimit: 1, DurationDays: 7, FirstLoginTime: 0 }
+            },
+            Trials: { sample_trial_hwid: { EndTime: 0, StartTime: 0 } },
+            Update: { Button_Text: "Update Now", Enabled: false, Force_Update: false, Latest_Version: "1.1", Message: "A newer build is ready with smoother animations and security fixes.", Title: "Update Available", Update_Url: "https://t.me/dp_mods" }
+        };
+
+        const STORE_URL = 'dpmods_smart_url';
+        const STORE_SEC = 'dpmods_smart_sec';
+        const STORE_CONNS = 'dpmods_smart_conns';
+        const STORE_AUTO = 'dpmods_smart_auto';
+        const STORE_ORDER = 'dpmods_smart_order';
+        const PAGE_SIZE = 25;
+
+        let DB_URL = '', DB_SECRET = '', DB = structuredClone(DEFAULT_DB);
+        let KEY_INDEX = [], FILTERED = [];
+        let lastHash = { Keys: '', Trials: '', Ban_List: '' };
+        let currentFilter = 'all', currentQuery = '', currentPage = 1, totalPages = 1;
+        let editingKeyId = '', editingBanId = '';
+        let confirmCb = null, searchTimer = null, toastTimer = null, pollTimer = null;
+
+        const $ = (id) => document.getElementById(id);
+        const getStore = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+        const setStore = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+        function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function cleanPart(s) { return String(s ?? '').trim().replace(/[.#$\[\]\/]/g, ''); }
+
+        function sanitizeUrl(raw) {
+            if (!raw) return '';
+            let u = raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '');
+            const m = u.match(/\/database\/([a-zA-Z0-9-]+)\/data/i);
+            if (m && m[1]) return `https://${m[1]}.firebaseio.com`;
+            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+            u = u.replace(/^http:\/\//i, 'https://');
+            return u.split('?')[0].replace(/\/\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+        }
+        function sanitizeToken(raw) { return raw ? raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '') : ''; }
+
+        function fbUrl(nodePath = '', withAuth = true) {
+            const clean = nodePath ? `/${nodePath.replace(/^\/+/, '')}` : '/';
+            const part = clean === '/' ? '/.json' : `${clean}.json`;
+            const auth = (withAuth && DB_SECRET) ? `?auth=${encodeURIComponent(DB_SECRET)}` : '';
+            return `${DB_URL}${part}${auth}`;
+        }
+
+        function toast(msg, type = 'success', icon = null) {
+            const el = $('toast');
+            $('toast-msg').textContent = msg;
+            el.className = `show ${type}`;
+            $('toast-ico').className = `fas ${icon || (type === 'success' ? 'fa-check-circle' : 'fa-triangle-exclamation')}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function copyText(text, ev) {
+            if (ev) ev.stopPropagation();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => toast('Copied!', 'success', 'fa-copy')).catch(() => fallbackCopy(text));
+            } else fallbackCopy(text);
+        }
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); toast('Copied!', 'success', 'fa-copy'); } catch { toast('Copy failed', 'error'); }
+            ta.remove();
+        }
+
+        function toggleSecretVis() {
+            const i = $('auth-secret'), e = $('sec-eye');
+            if (i.type === 'password') { i.type = 'text'; e.className = 'fas fa-eye-slash'; }
+            else { i.type = 'password'; e.className = 'fas fa-eye'; }
+        }
+
+        function getOrderMap() { try { return JSON.parse(getStore(STORE_ORDER, '{}')) || {}; } catch { return {}; } }
+        function stampOrder(ids) {
+            const m = getOrderMap(), now = Date.now();
+            ids.forEach((id, i) => { m[id] = now + (ids.length - i); });
+            setStore(STORE_ORDER, JSON.stringify(m));
+        }
+
+        function askConfirm(title, msg, cb) { $('confirm-title').textContent = title; $('confirm-msg').textContent = msg; confirmCb = cb; $('modal-confirm').classList.add('active'); }
+        function closeConfirm() { $('modal-confirm').classList.remove('active'); confirmCb = null; }
+        $('confirm-yes').addEventListener('click', async () => { const cb = confirmCb; closeConfirm(); if (cb) await cb(); });
+
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); }
+        document.querySelectorAll('.modal-overlay').forEach(ov => {
+            ov.addEventListener('click', (e) => { if (e.target === ov) { if (ov.id === 'modal-confirm') closeConfirm(); else ov.classList.remove('active'); } });
+        });
+
+        /* --- TIMESTAMP HELPERS --- */
+        function toUnixMs(ts) {
+            const n = Number(ts);
+            if (!Number.isFinite(n) || n < 100000000) return 0;
+            return n < 10000000000 ? n * 1000 : n;
+        }
+        function formatUnix(ts) {
+            const n = Number(ts);
+            if (!Number.isFinite(n) || n <= 0) return '0 (Unused)';
+            if (n < 100000000) return `Active (Raw: ${n})`;
+            return new Date(toUnixMs(n)).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        /* --- SAVED CONNECTIONS --- */
+        function getSaved() { try { return JSON.parse(getStore(STORE_CONNS, '[]')) || []; } catch { return []; } }
+        function saveConn(url, secret, remember) {
+            setStore(STORE_AUTO, remember ? '1' : '0');
+            if (remember) {
+                setStore(STORE_URL, url); setStore(STORE_SEC, secret);
+                const list = getSaved().filter(c => c.url !== url);
+                list.unshift({ url, secret }); if (list.length > 5) list.pop();
+                setStore(STORE_CONNS, JSON.stringify(list));
+            }
+        }
+        function renderHistory() {
+            const list = getSaved(), wrap = $('saved-wrap');
+            if (!list.length) { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            $('saved-list').innerHTML = list.map((c, i) => `
+                <div class="saved-item" data-cidx="${i}">
+                    <i class="fas fa-database" style="color:var(--sky);font-size:0.82rem;"></i>
+                    <span class="saved-host mono">${esc(c.url.replace(/^https?:\/\//, ''))}</span>
+                    <i class="fas fa-trash" style="color:var(--danger);font-size:0.75rem;padding:4px;" data-didx="${i}"></i>
+                </div>
+            `).join('');
+        }
+        $('saved-list').addEventListener('click', (e) => {
+            const del = e.target.closest('[data-didx]');
+            if (del) { e.stopPropagation(); const list = getSaved(); list.splice(Number(del.dataset.didx), 1); setStore(STORE_CONNS, JSON.stringify(list)); renderHistory(); return; }
+            const item = e.target.closest('[data-cidx]');
+            if (item) { const c = getSaved()[Number(item.dataset.cidx)]; if (c) { $('auth-url').value = c.url; $('auth-secret').value = c.secret || ''; login(); } }
+        });
+        function clearHistory() { setStore(STORE_CONNS, '[]'); renderHistory(); toast('History cleared'); }
+
+        /* --- FIREBASE TRANSPORT --- */
+        function normalizeDB(raw) {
+            const d = (raw && typeof raw === 'object') ? raw : {};
+            const sec = (d.DPMods_Security && typeof d.DPMods_Security === 'object') ? d.DPMods_Security : {};
+            return {
+                ...d,
+                App_Status: { ...structuredClone(DEFAULT_DB.App_Status), ...(d.App_Status || {}) },
+                Ban_List: (d.Ban_List && typeof d.Ban_List === 'object') ? d.Ban_List : {},
+                DPMods_Security: {
+                    App_Status: { ...structuredClone(DEFAULT_DB.DPMods_Security.App_Status), ...(sec.App_Status || {}) },
+                    Keys: (sec.Keys && typeof sec.Keys === 'object') ? sec.Keys : {}
+                },
+                Keys: (d.Keys && typeof d.Keys === 'object') ? d.Keys : {},
+                Trials: (d.Trials && typeof d.Trials === 'object') ? d.Trials : {},
+                Update: { ...structuredClone(DEFAULT_DB.Update), ...(d.Update || {}) }
+            };
+        }
+
+        function snapHashes() {
+            lastHash.Keys = JSON.stringify(DB.Keys || {});
+            lastHash.Trials = JSON.stringify(DB.Trials || {});
+            lastHash.Ban_List = JSON.stringify(DB.Ban_List || {});
+        }
+
+        async function fbWrite(nodePath, dataObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath), method = dataObj === null ? 'DELETE' : 'PUT';
+            try {
+                const opts = { method }; if (dataObj !== null) opts.body = JSON.stringify(dataObj);
+                const r = await fetch(target, opts); if (r.ok) return true;
+            } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=${method}`, { method: 'POST', body: dataObj === null ? '' : JSON.stringify(dataObj) });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function fbPatch(nodePath, patchObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath);
+            try { const r = await fetch(target, { method: 'PATCH', body: JSON.stringify(patchObj) }); if (r.ok) return true; } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=PATCH`, { method: 'POST', body: JSON.stringify(patchObj) });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function login(isAuto = false) {
+            const btn = $('login-btn'), err = $('login-error'), fbtn = $('force-btn');
+            err.style.display = 'none';
+            DB_URL = sanitizeUrl($('auth-url').value); DB_SECRET = sanitizeToken($('auth-secret').value);
+            $('auth-url').value = DB_URL; $('auth-secret').value = DB_SECRET;
+            if (!DB_URL) { if (!isAuto) toast('Enter Firebase Database URL', 'error'); return; }
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            try {
+                let res = await fetch(fbUrl('', true));
+                if ((res.status === 401 || res.status === 403) && DB_SECRET) {
+                    const pub = await fetch(fbUrl('', false));
+                    if (pub.ok) { res = pub; DB_SECRET = ''; $('auth-secret').value = ''; }
+                }
+                if (!res.ok) { const body = await res.json().catch(() => ({})); throw new Error(body.error || `HTTP ${res.status}`); }
+
+                const data = await res.json();
+                DB = (data && typeof data === 'object') ? normalizeDB(data) : structuredClone(DEFAULT_DB);
+                if (!data) await fbWrite('', DB);
+
+                snapHashes();
+                saveConn(DB_URL, DB_SECRET, $('auth-remember').checked);
+                enterApp();
+                toast(isAuto ? 'Auto-connected to DPMods Smart Access' : 'Connected to DPMods Smart Access');
+                startPolling();
+            } catch (e) {
+                btn.innerHTML = '<i class="fas fa-plug"></i> Connect Smart Access';
+                err.style.display = 'block';
+                err.innerHTML = `<b>Connection failed:</b> ${esc(e.message)}<br>Verify your Database URL, Secret Token, or RTDB rules.`;
+                fbtn.style.display = 'inline-flex';
+                if (!isAuto) toast('Connection failed', 'error');
+            }
+        }
+
+        async function forceOpen() {
+            DB_URL = sanitizeUrl($('auth-url').value); DB_SECRET = sanitizeToken($('auth-secret').value);
+            if (!DB_URL) return toast('Enter Firebase Database URL', 'error');
+            saveConn(DB_URL, DB_SECRET, $('auth-remember').checked);
+            DB = structuredClone(DEFAULT_DB); snapHashes();
+            const ok = await fbWrite('', DB); enterApp();
+            toast(ok ? 'Opened & synced' : 'Opened locally (push blocked)', ok ? 'success' : 'error');
+            startPolling();
+        }
+
+        function enterApp() {
+            const ls = $('login-screen'); ls.style.opacity = '0'; ls.style.pointerEvents = 'none';
+            setTimeout(() => { ls.style.display = 'none'; $('app-shell').style.display = 'flex'; $('bottom-nav').style.display = 'flex'; loadPortalForms(); renderAll(); }, 220);
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                if (!DB_URL) return;
+                try {
+                    const [kR, tR, bR] = await Promise.all([fetch(fbUrl('Keys')), fetch(fbUrl('Trials')), fetch(fbUrl('Ban_List'))]);
+                    let changed = false;
+                    if (kR.ok) { const kd = await kR.json() || {}; const h = JSON.stringify(kd); if (h !== lastHash.Keys) { DB.Keys = kd; lastHash.Keys = h; changed = true; } }
+                    if (tR.ok) { const td = await tR.json() || {}; const h = JSON.stringify(td); if (h !== lastHash.Trials) { DB.Trials = td; lastHash.Trials = h; changed = true; } }
+                    if (bR.ok) { const bd = await bR.json() || {}; const h = JSON.stringify(bd); if (h !== lastHash.Ban_List) { DB.Ban_List = bd; lastHash.Ban_List = h; changed = true; } }
+                    if (changed) renderAll(false);
+                } catch {}
+            }, 10000);
+        }
+
+        async function refreshDatabase() {
+            const ico = $('reload-ico'); ico.classList.add('fa-spin');
+            try {
+                const r = await fetch(fbUrl('')); if (!r.ok) throw new Error();
+                DB = normalizeDB(await r.json()); snapHashes(); loadPortalForms(); renderAll(false);
+                toast('Database synced', 'success', 'fa-sync');
+            } catch { toast('Sync failed', 'error'); }
+            setTimeout(() => ico.classList.remove('fa-spin'), 360);
+        }
+
+        function logout() { if (pollTimer) clearInterval(pollTimer); setStore(STORE_AUTO, '0'); location.reload(); }
+
+        /* --- NAVIGATION --- */
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const v = item.dataset.view;
+                document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+                $(`view-${v}`).classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+                item.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            });
+        });
+
+        /* ==================== KEYS ==================== */
+        function getDevices(d) { return (d && d.Devices && typeof d.Devices === 'object') ? Object.entries(d.Devices) : []; }
+
+        function computeKeyRec(id, d, nowMs, orderMap) {
+            const devs = getDevices(d);
+            const firstRaw = Number(d.FirstLoginTime) || 0;
+            const firstMs = toUnixMs(firstRaw);
+            const days = Number(d.DurationDays) || 0;
+
+            let stId = 'unused', stCls = 'unused', stText = 'UNUSED', timeTxt = `${days}d (Unused)`;
+            if (d.Banned === true) {
+                stId = 'banned'; stCls = 'banned'; stText = 'BANNED'; timeTxt = 'Suspended';
+            } else if (firstMs > 0) {
+                const expMs = firstMs + days * 86400000;
+                const diff = expMs - nowMs;
+                if (diff <= 0) { stId = 'expired'; stCls = 'expired'; stText = 'EXPIRED'; timeTxt = `Exp ${Math.floor(Math.abs(diff) / 86400000)}d ago`; }
+                else { stId = 'active'; stCls = 'active'; stText = 'ACTIVE'; timeTxt = `${Math.ceil(diff / 86400000)}d left`; }
+            } else if (firstRaw > 0 || devs.length > 0) {
+                stId = 'active'; stCls = 'active'; stText = 'ACTIVE'; timeTxt = `${days}d (Active)`;
+            }
+
+            const devHay = devs.map(([hw, obj]) => `${hw} ${obj?.DeviceID || ''} ${obj?.Model || ''}`).join(' ');
+            return { id, data: d, devs, stId, stCls, stText, timeTxt, sortTs: Number(orderMap[id]) || 0, hay: `${id} ${days}d ${devHay}`.toLowerCase() };
+        }
+
+        function rebuildKeys(resetPage = true) {
+            const nowMs = Date.now(), keysObj = DB.Keys || {}, orderMap = getOrderMap();
+            const arr = []; let cAct = 0, cUnu = 0, cExp = 0;
+            Object.keys(keysObj).forEach(id => {
+                const d = keysObj[id]; if (!d || typeof d !== 'object') return;
+                const rec = computeKeyRec(id, d, nowMs, orderMap);
+                arr.push(rec);
+                if (rec.stId === 'active') cAct++; else if (rec.stId === 'unused') cUnu++; else if (rec.stId === 'expired') cExp++;
+            });
+            arr.sort((a, b) => (b.sortTs - a.sortTs) || b.id.localeCompare(a.id));
+            KEY_INDEX = arr;
+            $('st-total').textContent = arr.length; $('st-active').textContent = cAct;
+            $('st-unused').textContent = cUnu; $('st-expired').textContent = cExp;
+            applyKeyFilter(resetPage);
+        }
+
+        function setKeyFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('#key-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+            applyKeyFilter(true);
+        }
+
+        function applyKeyFilter(resetPage = true) {
+            FILTERED = KEY_INDEX.filter(r => (currentFilter === 'all' || r.stId === currentFilter) && (!currentQuery || r.hay.includes(currentQuery)));
+            totalPages = Math.max(1, Math.ceil(FILTERED.length / PAGE_SIZE));
+            if (resetPage || currentPage > totalPages) currentPage = 1;
+            renderKeysPage();
+        }
+
+        function goPage(p) { const next = Math.min(totalPages, Math.max(1, p)); if (next === currentPage) return; currentPage = next; renderKeysPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function renderKeysPage() {
+            const list = $('keys-list'), pager = $('pager-bar');
+            if (!FILTERED.length) { list.innerHTML = '<div class="empty-state">No keys found</div>'; pager.style.display = 'none'; return; }
+            if (totalPages > 1) {
+                pager.style.display = 'flex'; $('pager-info').textContent = `Page ${currentPage} / ${totalPages} (${FILTERED.length})`;
+                $('pg-prev').disabled = currentPage <= 1; $('pg-next').disabled = currentPage >= totalPages;
+            } else pager.style.display = 'none';
+
+            const slice = FILTERED.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+            list.innerHTML = slice.map(({ id, data, devs, stId, stCls, stText, timeTxt }) => {
+                const enc = encodeURIComponent(id), limit = Number(data.DeviceLimit) || 1;
+                const firstMdl = devs.length ? ((devs[0][1] && devs[0][1].Model) || devs[0][0]) : '';
+                const banBtn = data.Banned
+                    ? `<button type="button" class="act-btn success" data-act="unban" data-id="${enc}"><i class="fas fa-unlock"></i> Unban</button>`
+                    : `<button type="button" class="act-btn danger" data-act="ban" data-id="${enc}"><i class="fas fa-ban"></i> Ban</button>`;
+                const devHtml = devs.length
+                    ? `<div class="dev-box">
+                        <div class="dev-box-head"><span>Bound Devices (${devs.length}/${limit})</span><span>Model</span></div>
+                        ${devs.map(([hw, obj]) => `<div class="dev-row"><span class="dev-id" data-act="copy" data-id="${encodeURIComponent(obj?.DeviceID || hw)}">${esc(obj?.DeviceID || hw)}</span><span class="k-tag mdl">${esc(obj?.Model || 'Android')}</span></div>`).join('')}
+                    </div>`
+                    : `<div style="text-align:center;font-size:0.72rem;color:var(--text-muted);padding:9px;border:1px dashed var(--border);border-radius:10px;">No devices bound (0/${limit})</div>`;
+
+                return `
+                <div class="key-card st-${stId}">
+                    <div class="key-head" data-act="toggle">
+                        <div class="key-left">
+                            <div class="key-row-1">
+                                <span class="key-name">${esc(id)}</span>
+                                <button type="button" class="mini-copy" data-act="copy" data-id="${enc}"><i class="far fa-copy"></i></button>
+                            </div>
+                            <div class="key-tags">
+                                <span class="k-tag">${esc(timeTxt)}</span>
+                                <span class="k-tag">${devs.length}/${limit} dev</span>
+                                ${firstMdl ? `<span class="k-tag mdl">${esc(firstMdl)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="key-right">
+                            <span class="status-pill ${stCls}">${stText}</span>
+                            <i class="fas fa-chevron-down chev"></i>
+                        </div>
+                    </div>
+                    <div class="key-body">
+                        <div class="info-grid">
+                            <div class="info-cell"><span class="info-k">DurationDays</span><span class="info-v">${Number(data.DurationDays) || 0} Days</span></div>
+                            <div class="info-cell"><span class="info-k">DeviceLimit</span><span class="info-v">${devs.length} / ${limit}</span></div>
+                            <div class="info-cell span2"><span class="info-k">FirstLoginTime</span><span class="info-v">${esc(formatUnix(data.FirstLoginTime))}</span></div>
+                        </div>
+                        ${devHtml}
+                        <div class="action-row">
+                            <button type="button" class="act-btn warn" data-act="reset" data-id="${enc}"><i class="fas fa-rotate-left"></i> Reset</button>
+                            ${banBtn}
+                            <button type="button" class="act-btn" data-act="edit" data-id="${enc}"><i class="fas fa-pen"></i> Edit</button>
+                            <button type="button" class="act-btn danger" data-act="delete" data-id="${enc}" style="flex:0.42;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        $('key-chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) setKeyFilter(c.dataset.filter); });
+        function debouncedKeySearch() { clearTimeout(searchTimer); searchTimer = setTimeout(() => { currentQuery = $('search-keys').value.toLowerCase().trim(); applyKeyFilter(true); }, 180); }
+
+        $('keys-list').addEventListener('click', (e) => {
+            const el = e.target.closest('[data-act]'); if (!el) return;
+            const act = el.dataset.act;
+            if (act === 'toggle') { el.closest('.key-card')?.classList.toggle('expanded'); return; }
+            const val = decodeURIComponent(el.dataset.id);
+            if (act === 'copy') return copyText(val, e);
+            if (act === 'reset') return askConfirm('Reset Key', `Unbind devices & reset FirstLoginTime to 0 for "${val}"?`, async () => {
+                delete DB.Keys[val].Devices; DB.Keys[val].FirstLoginTime = 0;
+                const ok = await fbWrite(`Keys/${encodeURIComponent(val)}`, DB.Keys[val]);
+                snapHashes(); rebuildKeys(false); toast(ok ? 'Key reset' : 'Sync failed', ok ? 'success' : 'error');
+            });
+            if (act === 'ban' || act === 'unban') return (async () => {
+                const st = act === 'ban'; DB.Keys[val].Banned = st;
+                const ok = await fbPatch(`Keys/${encodeURIComponent(val)}`, { Banned: st });
+                snapHashes(); rebuildKeys(false); toast(ok ? (st ? 'Banned' : 'Unbanned') : 'Sync failed', ok ? 'success' : 'error');
+            })();
+            if (act === 'edit') return openEditKeyModal(val);
+            if (act === 'delete') return askConfirm('Delete Key', `Permanently delete "${val}"?`, async () => {
+                delete DB.Keys[val];
+                let ok = await fbWrite(`Keys/${encodeURIComponent(val)}`, null);
+                if (!ok) ok = await fbPatch('Keys', { [val]: null });
+                snapHashes(); rebuildKeys(false); toast(ok ? 'Key deleted' : 'Sync failed', ok ? 'success' : 'error');
+            });
+        });
+
+        function copyAllActiveKeys() {
+            const list = KEY_INDEX.filter(r => r.stId === 'active' || r.stId === 'unused').map(r => r.id);
+            if (!list.length) return toast('No active keys', 'error');
+            copyText(list.join('\n')); toast(`Copied ${list.length} key(s)`);
+        }
+
+        function genRandomKey() {
+            const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let s = ''; for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)];
+            return `DPMODS-PRO-${s}`;
+        }
+        function randomizeKey() { $('add-key-id').value = genRandomKey(); }
+        function toggleBulk(on) {
+            $('add-bulk-wrap').style.display = on ? 'block' : 'none';
+            $('add-single-wrap').style.display = on ? 'none' : 'block';
+            $('add-prebind-wrap').style.display = on ? 'none' : 'block';
+        }
+        function openAddKeyModal() {
+            $('add-bulk').checked = false; toggleBulk(false);
+            $('add-key-id').value = genRandomKey(); $('add-days').value = 30; $('add-limit').value = 1;
+            $('add-dev-id').value = ''; $('add-dev-mdl').value = '';
+            $('modal-add-key').classList.add('active');
+        }
+
+        async function saveNewKey() {
+            const isBulk = $('add-bulk').checked;
+            const days = Math.max(1, parseInt($('add-days').value, 10) || 30);
+            const limit = Math.max(1, parseInt($('add-limit').value, 10) || 1);
+            if (!DB.Keys) DB.Keys = {};
+            const patch = {}, created = [];
+
+            if (isBulk) {
+                const qty = Math.min(100, Math.max(2, parseInt($('add-bulk-qty').value, 10) || 10));
+                for (let i = 0; i < qty; i++) {
+                    let id; do { id = genRandomKey(); } while (DB.Keys[id] || patch[id]);
+                    patch[id] = { Banned: false, DeviceLimit: limit, DurationDays: days, FirstLoginTime: 0 };
+                    DB.Keys[id] = patch[id]; created.push(id);
+                }
+            } else {
+                const id = cleanPart($('add-key-id').value);
+                if (!id) return toast('Enter a valid Key ID', 'error');
+                if (DB.Keys[id]) return toast('Key already exists', 'error');
+                const hw = cleanPart($('add-dev-id').value);
+                const obj = { Banned: false, DeviceLimit: limit, DurationDays: days, FirstLoginTime: hw ? Math.floor(Date.now() / 1000) : 0 };
+                if (hw) obj.Devices = { [hw]: { DeviceID: hw, Model: $('add-dev-mdl').value.trim() || 'Android' } };
+                patch[id] = obj; DB.Keys[id] = obj; created.push(id);
+            }
+
+            stampOrder(created);
+            const ok = await fbPatch('Keys', patch); snapHashes(); closeModals(); rebuildKeys(true);
+            if (isBulk && created.length) { $('bulk-result-text').value = created.join('\n'); $('modal-bulk-result').classList.add('active'); }
+            toast(ok ? `${created.length} key(s) added` : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        function addEditDevRow(hw = '', mdl = '') {
+            const list = $('edit-dev-list'), hint = list.querySelector('.no-dev-hint');
+            if (hint) hint.remove();
+            const row = document.createElement('div'); row.className = 'edit-dev-row';
+            const i1 = document.createElement('input'); i1.className = 'ed-hw mono'; i1.placeholder = 'DeviceID'; i1.value = hw; i1.style.flex = '1.2';
+            const i2 = document.createElement('input'); i2.className = 'ed-mdl'; i2.placeholder = 'Model'; i2.value = mdl; i2.style.flex = '1';
+            const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'circle-btn power'; rm.innerHTML = '<i class="fas fa-xmark"></i>';
+            rm.onclick = () => row.remove();
+            row.append(i1, i2, rm); list.appendChild(row);
+        }
+
+        function openEditKeyModal(id) {
+            editingKeyId = id; const d = DB.Keys[id] || {};
+            $('edit-key-id').value = id; $('edit-banned').checked = d.Banned === true;
+            $('edit-days').value = Number(d.DurationDays) || 30; $('edit-limit').value = Number(d.DeviceLimit) || 1;
+            $('edit-first').value = Number(d.FirstLoginTime) || 0;
+            const list = $('edit-dev-list'); list.innerHTML = '';
+            const devs = getDevices(d);
+            if (devs.length) devs.forEach(([hw, o]) => addEditDevRow(o?.DeviceID || hw, o?.Model || ''));
+            else list.innerHTML = '<div class="no-dev-hint" style="text-align:center;font-size:0.72rem;color:var(--text-muted);padding:8px;">No devices bound.</div>';
+            $('modal-edit-key').classList.add('active');
+        }
+
+        async function saveEditedKey() {
+            const id = editingKeyId; if (!id) return;
+            const devices = {}; let cnt = 0;
+            document.querySelectorAll('#edit-dev-list .edit-dev-row').forEach(r => {
+                const hw = cleanPart(r.querySelector('.ed-hw').value);
+                if (hw) { devices[hw] = { DeviceID: hw, Model: r.querySelector('.ed-mdl').value.trim() || 'Android' }; cnt++; }
+            });
+            const updated = {
+                Banned: $('edit-banned').checked,
+                DeviceLimit: Math.max(1, parseInt($('edit-limit').value, 10) || 1),
+                DurationDays: Math.max(1, parseInt($('edit-days').value, 10) || 30),
+                FirstLoginTime: Math.max(0, parseInt($('edit-first').value, 10) || 0)
+            };
+            if (cnt > 0) updated.Devices = devices;
+            DB.Keys[id] = updated;
+            const ok = await fbWrite(`Keys/${encodeURIComponent(id)}`, updated);
+            snapHashes(); closeModals(); rebuildKeys(false);
+            toast(ok ? 'Key updated' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        function bulkDeleteUnused() {
+            const list = KEY_INDEX.filter(r => r.stId === 'unused');
+            if (!list.length) return toast('No unused keys', 'error');
+            askConfirm('Clean Unused', `Delete ${list.length} unused key(s)?`, async () => {
+                const patch = {}; list.forEach(r => { patch[r.id] = null; delete DB.Keys[r.id]; });
+                const ok = await fbPatch('Keys', patch); snapHashes(); rebuildKeys(true);
+                toast(ok ? `Deleted ${list.length} key(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+        function bulkDeleteExpired() {
+            const list = KEY_INDEX.filter(r => r.stId === 'expired');
+            if (!list.length) return toast('No expired keys', 'error');
+            askConfirm('Clean Expired', `Delete ${list.length} expired key(s)?`, async () => {
+                const patch = {}; list.forEach(r => { patch[r.id] = null; delete DB.Keys[r.id]; });
+                const ok = await fbPatch('Keys', patch); snapHashes(); rebuildKeys(true);
+                toast(ok ? `Deleted ${list.length} key(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        /* ==================== TRIALS ==================== */
+        function openTrialModal() { $('tr-hwid').value = ''; setTrialPreset(5); $('modal-trial').classList.add('active'); }
+        function setTrialPreset(m) {
+            if (!m) { $('tr-start').value = 0; $('tr-end').value = 0; return; }
+            const now = Math.floor(Date.now() / 1000); $('tr-start').value = now; $('tr-end').value = now + m * 60;
+        }
+        async function saveTrial() {
+            const hw = cleanPart($('tr-hwid').value); if (!hw) return toast('Enter a valid HWID', 'error');
+            const obj = { StartTime: Math.max(0, parseInt($('tr-start').value, 10) || 0), EndTime: Math.max(0, parseInt($('tr-end').value, 10) || 0) };
+            if (!DB.Trials) DB.Trials = {}; DB.Trials[hw] = obj;
+            const ok = await fbWrite(`Trials/${encodeURIComponent(hw)}`, obj);
+            snapHashes(); closeModals(); renderTrials(); toast(ok ? 'Trial saved' : 'Sync failed', ok ? 'success' : 'error');
+        }
+        function renderTrials() {
+            const list = $('trials-list'), q = $('search-trials').value.toLowerCase().trim(), now = Date.now();
+            const entries = Object.entries(DB.Trials || {}).filter(([hw]) => !q || hw.toLowerCase().includes(q));
+            if (!entries.length) { list.innerHTML = '<div class="empty-state">No trial records</div>'; return; }
+            list.innerHTML = entries.map(([hw, v]) => {
+                const eMs = toUnixMs(v?.EndTime), isExp = eMs > 0 && now > eMs;
+                const cls = !eMs ? 'unused' : (isExp ? 'expired' : 'active'), txt = !eMs ? 'UNUSED' : (isExp ? 'EXPIRED' : 'ACTIVE');
+                const enc = encodeURIComponent(hw);
+                return `
+                <div class="glass-card" style="padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span class="dev-id" data-tr-copy="${enc}" style="font-size:0.84rem;">${esc(hw)}</span>
+                        <span class="status-pill ${cls}">${txt}</span>
+                    </div>
+                    <div class="info-grid" style="margin-bottom:10px;">
+                        <div class="info-cell"><span class="info-k">StartTime</span><span class="info-v">${esc(formatUnix(v?.StartTime))}</span></div>
+                        <div class="info-cell"><span class="info-k">EndTime</span><span class="info-v">${esc(formatUnix(v?.EndTime))}</span></div>
+                    </div>
+                    <div class="action-row"><button type="button" class="act-btn danger" data-tr-del="${enc}"><i class="fas fa-trash"></i> Delete</button></div>
+                </div>`;
+            }).join('');
+        }
+        $('trials-list').addEventListener('click', (e) => {
+            const cp = e.target.closest('[data-tr-copy]'); if (cp) return copyText(decodeURIComponent(cp.dataset.trCopy), e);
+            const del = e.target.closest('[data-tr-del]');
+            if (del) {
+                const hw = decodeURIComponent(del.dataset.trDel);
+                askConfirm('Delete Trial', `Remove trial "${hw}"?`, async () => {
+                    delete DB.Trials[hw];
+                    let ok = await fbWrite(`Trials/${encodeURIComponent(hw)}`, null);
+                    if (!ok) ok = await fbPatch('Trials', { [hw]: null });
+                    snapHashes(); renderTrials(); toast(ok ? 'Deleted' : 'Sync failed', ok ? 'success' : 'error');
+                });
+            }
+        });
+        function bulkDeleteExpiredTrials() {
+            const now = Date.now(), exp = Object.entries(DB.Trials || {}).filter(([, v]) => toUnixMs(v?.EndTime) > 0 && now > toUnixMs(v?.EndTime));
+            if (!exp.length) return toast('No expired trials', 'error');
+            askConfirm('Clean Expired Trials', `Delete ${exp.length} expired trial(s)?`, async () => {
+                const patch = {}; exp.forEach(([k]) => { patch[k] = null; delete DB.Trials[k]; });
+                const ok = await fbPatch('Trials', patch); snapHashes(); renderTrials();
+                toast(ok ? `Deleted ${exp.length} trial(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+        function bulkClearTrials() {
+            const cnt = Object.keys(DB.Trials || {}).length; if (!cnt) return toast('Trials list is empty', 'error');
+            askConfirm('Clear All Trials', `Delete all ${cnt} trial record(s)?`, async () => {
+                DB.Trials = {}; const ok = await fbWrite('Trials', null); snapHashes(); renderTrials();
+                toast(ok ? 'Cleared' : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        /* ==================== BAN_LIST ==================== */
+        function openBanModal(hw = '') {
+            editingBanId = hw;
+            if (hw && DB.Ban_List[hw]) {
+                $('ban-modal-title').textContent = 'Edit Ban Entry';
+                $('bn-hwid').value = hw; $('bn-hwid').readOnly = true; $('bn-hwid').style.opacity = '0.6';
+                $('bn-reason').value = DB.Ban_List[hw].Reason || ''; $('bn-active').checked = DB.Ban_List[hw].Banned === true;
+            } else {
+                $('ban-modal-title').textContent = 'Ban Device HWID';
+                $('bn-hwid').value = ''; $('bn-hwid').readOnly = false; $('bn-hwid').style.opacity = '1';
+                $('bn-reason').value = 'Unauthorized activity detected on this device.'; $('bn-active').checked = true;
+            }
+            $('modal-ban').classList.add('active');
+        }
+        async function saveBan() {
+            const hw = editingBanId || cleanPart($('bn-hwid').value); if (!hw) return toast('Enter a valid HWID', 'error');
+            const obj = { Banned: $('bn-active').checked, Reason: $('bn-reason').value.trim() };
+            if (!DB.Ban_List) DB.Ban_List = {}; DB.Ban_List[hw] = obj;
+            const ok = await fbWrite(`Ban_List/${encodeURIComponent(hw)}`, obj);
+            snapHashes(); closeModals(); renderBans(); toast(ok ? 'Ban_List updated' : 'Sync failed', ok ? 'success' : 'error');
+        }
+        function renderBans() {
+            const list = $('bans-list'), q = $('search-bans').value.toLowerCase().trim();
+            const entries = Object.entries(DB.Ban_List || {}).filter(([hw, o]) => !q || hw.toLowerCase().includes(q) || String(o?.Reason || '').toLowerCase().includes(q));
+            if (!entries.length) { list.innerHTML = '<div class="empty-state">No entries in Ban_List</div>'; return; }
+            list.innerHTML = entries.map(([hw, o]) => {
+                const on = o?.Banned === true, enc = encodeURIComponent(hw);
+                return `
+                <div class="glass-card" style="padding:14px; border-left:3px solid ${on ? 'var(--danger)' : 'var(--border)'};">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span class="mono" data-bn-copy="${enc}" style="font-size:0.84rem; font-weight:800; color:${on ? 'var(--danger)' : '#fff'}; cursor:pointer; word-break:break-all;">${esc(hw)}</span>
+                        <label class="toggle danger"><input type="checkbox" data-bn-toggle="${enc}" ${on ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                    <div style="font-size:0.73rem; color:var(--text-dim); margin-bottom:9px;">${esc(o?.Reason || '(No reason)')}</div>
+                    <div class="action-row">
+                        <button type="button" class="act-btn" data-bn-edit="${enc}"><i class="fas fa-pen"></i> Edit</button>
+                        <button type="button" class="act-btn danger" data-bn-del="${enc}"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        $('bans-list').addEventListener('change', async (e) => {
+            const sw = e.target.closest('[data-bn-toggle]'); if (!sw) return;
+            const hw = decodeURIComponent(sw.dataset.bnToggle);
+            DB.Ban_List[hw].Banned = sw.checked;
+            const ok = await fbWrite(`Ban_List/${encodeURIComponent(hw)}/Banned`, sw.checked);
+            snapHashes(); renderBans(); toast(ok ? 'Updated' : 'Sync failed', ok ? 'success' : 'error');
+        });
+        $('bans-list').addEventListener('click', (e) => {
+            const cp = e.target.closest('[data-bn-copy]'); if (cp) return copyText(decodeURIComponent(cp.dataset.bnCopy), e);
+            const ed = e.target.closest('[data-bn-edit]'); if (ed) return openBanModal(decodeURIComponent(ed.dataset.bnEdit));
+            const del = e.target.closest('[data-bn-del]');
+            if (del) {
+                const hw = decodeURIComponent(del.dataset.bnDel);
+                askConfirm('Delete Ban', `Remove "${hw}" from Ban_List?`, async () => {
+                    delete DB.Ban_List[hw];
+                    let ok = await fbWrite(`Ban_List/${encodeURIComponent(hw)}`, null);
+                    if (!ok) ok = await fbPatch('Ban_List', { [hw]: null });
+                    snapHashes(); renderBans(); toast(ok ? 'Removed' : 'Sync failed', ok ? 'success' : 'error');
+                });
+            }
+        });
+
+        /* ==================== PORTAL, UPDATE & DPMODS_SECURITY ==================== */
+        function syncPreview() {
+            $('pv-title').textContent = $('as-title').value || 'DPMods Smart Access';
+            $('pv-sub').textContent = $('as-sub').value || 'Enter your key below & slide or tap to verify';
+            $('pv-pill').textContent = $('as-pill').value || 'DPMods • Smart Auth';
+            const b = $('as-banner').value.trim(); if (b) $('pv-banner-img').src = b;
+            $('pv-trial-btn').style.display = $('as-trial').checked ? 'flex' : 'none';
+        }
+
+        function loadPortalForms() {
+            const s = DB.App_Status || {}, u = DB.Update || {}, sec = DB.DPMods_Security || {}, secAs = sec.App_Status || {};
+            $('as-title').value = s.Panel_Title ?? ''; $('as-pill').value = s.Brand_Pill ?? '';
+            $('as-sub').value = s.Panel_SubTitle ?? ''; $('as-banner').value = s.Banner_Image ?? '';
+            $('as-admin').value = s.Admin_Link ?? ''; $('as-trial').checked = s.Trial_Enabled !== false;
+            $('as-emg-on').checked = s.Emergency_Mode === true; $('as-emg-msg').value = s.Emergency_Msg ?? '';
+
+            $('upd-on').checked = u.Enabled === true; $('upd-force').checked = u.Force_Update === true;
+            $('upd-ver').value = u.Latest_Version ?? '1.1'; $('upd-btn').value = u.Button_Text ?? 'Update Now';
+            $('upd-title').value = u.Title ?? ''; $('upd-msg').value = u.Message ?? ''; $('upd-url').value = u.Update_Url ?? '';
+
+            $('sec-key-cnt').textContent = `${Object.keys(sec.Keys || {}).length} key(s)`;
+            $('sec-title').value = secAs.Dialog_Title ?? 'SYSTEM ACCESS';
+            $('sec-sub').value = secAs.Dialog_Subtitle ?? '';
+            $('sec-admin').value = secAs.Admin_URL ?? '';
+            $('sec-updlnk').value = secAs.Update_Link ?? '';
+            $('sec-maint').checked = secAs.Maintenance === true;
+            $('sec-updreq').checked = secAs.Update_Required === true;
+
+            syncPreview();
+        }
+
+        async function savePortalConfig() {
+            const btn = $('save-portal-btn'), orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            const newAs = {
+                Admin_Link: $('as-admin').value.trim(), Banner_Image: $('as-banner').value.trim(),
+                Brand_Pill: $('as-pill').value.trim(), Emergency_Mode: $('as-emg-on').checked,
+                Emergency_Msg: $('as-emg-msg').value.trim(), Panel_SubTitle: $('as-sub').value.trim(),
+                Panel_Title: $('as-title').value.trim(), Trial_Enabled: $('as-trial').checked
+            };
+            const newUpd = {
+                Button_Text: $('upd-btn').value.trim(), Enabled: $('upd-on').checked,
+                Force_Update: $('upd-force').checked, Latest_Version: $('upd-ver').value.trim(),
+                Message: $('upd-msg').value.trim(), Title: $('upd-title').value.trim(), Update_Url: $('upd-url').value.trim()
+            };
+            DB.App_Status = newAs; DB.Update = newUpd;
+            const ok = await fbPatch('', { App_Status: newAs, Update: newUpd });
+            btn.innerHTML = orig;
+            toast(ok ? 'App_Status & Update saved' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        async function saveSecurityNode() {
+            const btn = $('save-sec-btn'), orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            const cur = DB.DPMods_Security?.App_Status || {};
+            const newSecAs = {
+                ...cur,
+                Admin_URL: $('sec-admin').value.trim(),
+                Dialog_Subtitle: $('sec-sub').value.trim(),
+                Dialog_Title: $('sec-title').value.trim() || 'SYSTEM ACCESS',
+                Maintenance: $('sec-maint').checked,
+                Update_Link: $('sec-updlnk').value.trim(),
+                Update_Required: $('sec-updreq').checked
+            };
+            DB.DPMods_Security.App_Status = newSecAs;
+            const ok = await fbWrite('DPMods_Security/App_Status', newSecAs);
+            btn.innerHTML = orig;
+            toast(ok ? 'DPMods_Security updated' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        /* --- EXPORTS --- */
+        function copyFullJson() { copyText(JSON.stringify(DB, null, 2)); }
+        function exportJson() {
+            const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `dpmods-smart-access-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast('JSON exported', 'success', 'fa-download');
+        }
+        function exportCsv() {
+            if (!FILTERED.length) return toast('No keys to export', 'error');
+            const head = ['Key', 'Status', 'DurationDays', 'DeviceLimit', 'FirstLoginTime', 'Banned', 'Devices'];
+            const rows = FILTERED.map(r => [r.id, r.stText, r.data.DurationDays || 0, r.data.DeviceLimit || 1, r.data.FirstLoginTime || 0, r.data.Banned, r.devs.map(([h, o]) => `${h}(${o?.Model || ''})`).join('; ')]
+                .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([[head.join(','), ...rows].join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `dpmods-smart-keys-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast(`Exported ${FILTERED.length} keys`, 'success', 'fa-file-csv');
+        }
+
+        function renderAll(resetPage = true) { rebuildKeys(resetPage); renderTrials(); renderBans(); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUrl = getStore(STORE_URL, ''), savedSec = getStore(STORE_SEC, ''), auto = getStore(STORE_AUTO, '0') === '1';
+            $('auth-url').value = savedUrl; $('auth-secret').value = savedSec; $('auth-remember').checked = true;
+            renderHistory();
+            if (auto && savedUrl) login(true);
+        });
+    </script>
+</body>
+</html>
